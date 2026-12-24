@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/golang/groupcache/lru"
+	"github.com/coretrix/trixorm/internal/lru"
 )
 
 const requestCacheKey = "_request"

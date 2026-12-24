@@ -23,3 +23,15 @@ func TestSerializerStringEncodingCompatibility(t *testing.T) {
 		})
 	}
 }
+
+func TestSerializerReleaseDropsOversizedBuffer(t *testing.T) {
+	releaseSerializer(nil)
+	s := newSerializer(make([]byte, 2*1024*1024))
+	releaseSerializer(s)
+	if s.buffer.Cap() > 1024*1024 {
+		t.Fatalf("released serializer retains %d bytes", s.buffer.Cap())
+	}
+	if s.buffer.Len() != 0 {
+		t.Fatal("released serializer retains serialized data")
+	}
+}
