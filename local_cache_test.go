@@ -1,7 +1,7 @@
 package trixorm
 
 import (
-	"io/ioutil"
+	"io"
 	"log"
 	"testing"
 
@@ -17,7 +17,7 @@ func TestLocalCache(t *testing.T) {
 	engine := validatedRegistry.CreateEngine()
 	testLogger := &testLogHandler{}
 	engine.RegisterQueryLogger(testLogger, false, false, true)
-	testQueryLog := &defaultLogLogger{maxPoolLen: 0, logger: log.New(ioutil.Discard, "", 0)}
+	testQueryLog := &defaultLogLogger{maxPoolLen: 0, logger: log.New(io.Discard, "", 0)}
 	engine.RegisterQueryLogger(testQueryLog, false, false, true)
 
 	c := engine.GetLocalCache()

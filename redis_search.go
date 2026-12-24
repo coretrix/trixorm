@@ -459,11 +459,11 @@ func (q *RedisSearchQuery) getFieldsOrdered() []string {
 	return fields
 }
 
-func (q *RedisSearchQuery) filterNumericMinMax(field string, min, max string) *RedisSearchQuery {
+func (q *RedisSearchQuery) filterNumericMinMax(field string, minValue, maxValue string) *RedisSearchQuery {
 	if q.filtersNumeric == nil {
 		q.filtersNumeric = make(map[string][][]string)
 	}
-	q.filtersNumeric[field] = append(q.filtersNumeric[field], []string{min, max})
+	q.filtersNumeric[field] = append(q.filtersNumeric[field], []string{minValue, maxValue})
 	q.setFieldOrder(field)
 	return q
 }
@@ -477,8 +477,8 @@ func (q *RedisSearchQuery) filterNotNumeric(field string, val string) *RedisSear
 	return q
 }
 
-func (q *RedisSearchQuery) FilterIntMinMax(field string, min, max int64) *RedisSearchQuery {
-	return q.filterNumericMinMax(field, strconv.FormatInt(min, 10), strconv.FormatInt(max, 10))
+func (q *RedisSearchQuery) FilterIntMinMax(field string, minValue, maxValue int64) *RedisSearchQuery {
+	return q.filterNumericMinMax(field, strconv.FormatInt(minValue, 10), strconv.FormatInt(maxValue, 10))
 }
 
 func (q *RedisSearchQuery) FilterInt(field string, value ...int64) *RedisSearchQuery {
@@ -519,8 +519,8 @@ func (q *RedisSearchQuery) FilterIntLess(field string, value int64) *RedisSearch
 	return q.filterNumericMinMax(field, "-inf", "("+strconv.FormatInt(value, 10))
 }
 
-func (q *RedisSearchQuery) FilterUintMinMax(field string, min, max uint64) *RedisSearchQuery {
-	return q.filterNumericMinMax(field, strconv.FormatUint(min, 10), strconv.FormatUint(max, 10))
+func (q *RedisSearchQuery) FilterUintMinMax(field string, minValue, maxValue uint64) *RedisSearchQuery {
+	return q.filterNumericMinMax(field, strconv.FormatUint(minValue, 10), strconv.FormatUint(maxValue, 10))
 }
 
 func (q *RedisSearchQuery) FilterUint(field string, value ...uint64) *RedisSearchQuery {
@@ -662,9 +662,9 @@ func (q *RedisSearchQuery) filterString(field string, exactPhrase, not, starts b
 	return q
 }
 
-func (q *RedisSearchQuery) FilterFloatMinMax(field string, min, max float64) *RedisSearchQuery {
-	return q.filterNumericMinMax(field, strconv.FormatFloat(min-0.00001, 'f', -1, 64),
-		strconv.FormatFloat(max+0.00001, 'f', -1, 64))
+func (q *RedisSearchQuery) FilterFloatMinMax(field string, minValue, maxValue float64) *RedisSearchQuery {
+	return q.filterNumericMinMax(field, strconv.FormatFloat(minValue-0.00001, 'f', -1, 64),
+		strconv.FormatFloat(maxValue+0.00001, 'f', -1, 64))
 }
 
 func (q *RedisSearchQuery) FilterFloat(field string, value ...float64) *RedisSearchQuery {
@@ -694,8 +694,8 @@ func (q *RedisSearchQuery) FilterFloatNull(field string) *RedisSearchQuery {
 	return q.FilterFloat(field, RedisSearchNullNumber)
 }
 
-func (q *RedisSearchQuery) FilterDateMinMax(field string, min, max time.Time) *RedisSearchQuery {
-	return q.FilterIntMinMax(field, q.cutDate(min), q.cutDate(max))
+func (q *RedisSearchQuery) FilterDateMinMax(field string, minDate, maxDate time.Time) *RedisSearchQuery {
+	return q.FilterIntMinMax(field, q.cutDate(minDate), q.cutDate(maxDate))
 }
 
 func (q *RedisSearchQuery) FilterDate(field string, date time.Time) *RedisSearchQuery {
@@ -731,8 +731,8 @@ func (q *RedisSearchQuery) FilterDateLess(field string, date time.Time) *RedisSe
 	return q.filterNumericMinMax(field, "-inf", "("+strconv.FormatInt(q.cutDate(date), 10))
 }
 
-func (q *RedisSearchQuery) FilterDateTimeMinMax(field string, min, max time.Time) *RedisSearchQuery {
-	return q.FilterIntMinMax(field, q.cutDateTime(min), q.cutDateTime(max))
+func (q *RedisSearchQuery) FilterDateTimeMinMax(field string, minDateTime, maxDateTime time.Time) *RedisSearchQuery {
+	return q.FilterIntMinMax(field, q.cutDateTime(minDateTime), q.cutDateTime(maxDateTime))
 }
 
 func (q *RedisSearchQuery) FilterDateTime(field string, date time.Time) *RedisSearchQuery {
@@ -979,10 +979,10 @@ func (q *RedisSearchQuery) Summarize(field ...string) *RedisSearchQuery {
 	return q
 }
 
-func (q *RedisSearchQuery) SummarizeOptions(separator string, frags, len int) *RedisSearchQuery {
+func (q *RedisSearchQuery) SummarizeOptions(separator string, frags, fragmentLength int) *RedisSearchQuery {
 	q.summarizeSeparator = separator
 	q.summarizeFrags = frags
-	q.summarizeLen = len
+	q.summarizeLen = fragmentLength
 	return q
 }
 
@@ -1018,12 +1018,9 @@ func (r *RedisSearch) SearchCount(index string, query *RedisSearchQuery) uint64 
 func (r *RedisSearch) Search(index string, query *RedisSearchQuery, pager *Pager) (total uint64, rows []*RedisSearchResult) {
 	total, data := r.search(index, query, pager, false)
 	rows = make([]*RedisSearchResult, 0)
-	max := len(data) - 1
+	lastDataIndex := len(data) - 1
 	i := 0
-	for {
-		if i > max {
-			break
-		}
+	for i <= lastDataIndex {
 		row := &RedisSearchResult{Key: r.redis.removeNamespacePrefix(data[i].(string))}
 		if query.explainScore {
 			i++
@@ -1407,14 +1404,15 @@ func (r *RedisSearch) createIndexArgs(index *RedisSearchIndex, indexName string)
 	args = append(args, "SCHEMA")
 	for _, field := range index.Fields {
 		fieldArgs := []interface{}{field.Name, field.Type}
-		if field.Type == redisSearchIndexFieldText {
+		switch field.Type {
+		case redisSearchIndexFieldText:
 			if field.NoStem {
 				fieldArgs = append(fieldArgs, "NOSTEM")
 			}
 			if field.Weight != 1 {
 				fieldArgs = append(fieldArgs, "WEIGHT", field.Weight)
 			}
-		} else if field.Type == redisSearchIndexFieldTAG {
+		case redisSearchIndexFieldTAG:
 			if field.TagSeparator != "" && field.TagSeparator != ", " {
 				fieldArgs = append(fieldArgs, "SEPARATOR", field.TagSeparator)
 			}
@@ -1859,14 +1857,15 @@ func getRedisSearchAlters(engine *Engine) (alters []RedisSearchIndexAlter) {
 						if defField.Type != infoField.Type {
 							changes = append(changes, "different field type "+infoField.Name)
 						} else {
-							if defField.Type == redisSearchIndexFieldText {
+							switch defField.Type {
+							case redisSearchIndexFieldText:
 								if defField.NoStem != infoField.NoStem {
 									changes = append(changes, "different field nostem "+infoField.Name)
 								}
 								if defField.Weight != infoField.Weight {
 									changes = append(changes, "different field weight "+infoField.Name)
 								}
-							} else if defField.Type == redisSearchIndexFieldTAG {
+							case redisSearchIndexFieldTAG:
 								if defField.TagSeparator != infoField.TagSeparator {
 									changes = append(changes, "different field separator "+infoField.Name)
 								}

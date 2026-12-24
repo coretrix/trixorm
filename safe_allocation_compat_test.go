@@ -81,7 +81,7 @@ func TestSafeAllocationCleanupKeepsCachedSearchCompatibility(t *testing.T) {
 }
 
 func TestSafeAllocationCleanupKeepsLoadByIDsDuplicateAndMissingBehavior(t *testing.T) {
-	var entity *loadByIdsEntity
+	var entity *loadByIDsEntity
 	engine, def := prepareTables(t, &Registry{}, 5, "", "2.0", entity)
 	defer def()
 
@@ -91,9 +91,9 @@ func TestSafeAllocationCleanupKeepsLoadByIDsDuplicateAndMissingBehavior(t *testi
 	schema.redisCacheName = "default"
 	schema.hasRedisCache = true
 
-	engine.FlushMany(&loadByIdsEntity{Name: "first"}, &loadByIdsEntity{Name: "second"})
+	engine.FlushMany(&loadByIDsEntity{Name: "first"}, &loadByIDsEntity{Name: "second"})
 
-	var rows []*loadByIdsEntity
+	var rows []*loadByIDsEntity
 	found := engine.LoadByIDs([]uint64{1, 3, 1, 2, 3}, &rows)
 	assert.False(t, found)
 	require.Len(t, rows, 5)

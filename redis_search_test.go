@@ -91,7 +91,7 @@ func testRedisSearchIndexer(t *testing.T, redisNamespace, version string) {
 	testIndex := NewRedisSearchIndex("test", "search", []string{"doc:"})
 	testIndex.AddTextField("title", 1, true, false, false)
 	iteration := 0
-	testIndex.Indexer = func(engine *Engine, lastID uint64, pusher RedisSearchIndexPusher) (newID uint64, hasMore bool) {
+	testIndex.Indexer = func(_ *Engine, lastID uint64, _ RedisSearchIndexPusher) (newID uint64, hasMore bool) {
 		iteration++
 		if iteration == 1 {
 			assert.Equal(t, uint64(0), lastID)
@@ -111,7 +111,7 @@ func testRedisSearchIndexer(t *testing.T, redisNamespace, version string) {
 	assert.Equal(t, 2, iteration)
 
 	iteration = 0
-	testIndex.Indexer = func(engine *Engine, lastID uint64, pusher RedisSearchIndexPusher) (newID uint64, hasMore bool) {
+	testIndex.Indexer = func(_ *Engine, lastID uint64, _ RedisSearchIndexPusher) (newID uint64, hasMore bool) {
 		iteration++
 		if iteration == 1 {
 			assert.Equal(t, uint64(0), lastID)
@@ -125,7 +125,7 @@ func testRedisSearchIndexer(t *testing.T, redisNamespace, version string) {
 	})
 	assert.Equal(t, 2, iteration)
 	iteration = 0
-	testIndex.Indexer = func(engine *Engine, lastID uint64, pusher RedisSearchIndexPusher) (newID uint64, hasMore bool) {
+	testIndex.Indexer = func(_ *Engine, lastID uint64, _ RedisSearchIndexPusher) (newID uint64, hasMore bool) {
 		iteration++
 		assert.Equal(t, uint64(7), lastID)
 		return 10, false
@@ -133,7 +133,7 @@ func testRedisSearchIndexer(t *testing.T, redisNamespace, version string) {
 	indexer.Digest(context.Background())
 	assert.Equal(t, 1, iteration)
 	iteration = 0
-	testIndex.Indexer = func(engine *Engine, lastID uint64, pusher RedisSearchIndexPusher) (newID uint64, hasMore bool) {
+	testIndex.Indexer = func(_ *Engine, lastID uint64, _ RedisSearchIndexPusher) (newID uint64, hasMore bool) {
 		iteration++
 		assert.Equal(t, uint64(0), lastID)
 		return 0, false
@@ -141,7 +141,7 @@ func testRedisSearchIndexer(t *testing.T, redisNamespace, version string) {
 	engine.GetRedisSearch("search").ForceReindex("test")
 	indexer.Digest(context.Background())
 	assert.Equal(t, 1, iteration)
-	testIndex.Indexer = func(engine *Engine, lastID uint64, pusher RedisSearchIndexPusher) (newID uint64, hasMore bool) {
+	testIndex.Indexer = func(_ *Engine, _ uint64, _ RedisSearchIndexPusher) (newID uint64, hasMore bool) {
 		return 10, true
 	}
 	engine.GetRedisSearch("search").ForceReindex("test")
@@ -180,7 +180,7 @@ func testRedisSearch(t *testing.T, redisNamespace, version string) {
 	testIndex.AddNumericField("age", true, false)
 	testIndex.AddGeoField("location", false, false)
 	testIndex.AddTagField("tags", true, false, ".")
-	testIndex.Indexer = func(engine *Engine, lastID uint64, pusher RedisSearchIndexPusher) (newID uint64, hasMore bool) {
+	testIndex.Indexer = func(_ *Engine, _ uint64, _ RedisSearchIndexPusher) (newID uint64, hasMore bool) {
 		return 0, false
 	}
 	registry.RegisterRedisSearchIndex(testIndex)
@@ -278,7 +278,7 @@ func testRedisSearch(t *testing.T, redisNamespace, version string) {
 	assert.False(t, search.Info("no_fields").Options.MaxTextFields)
 	assert.True(t, search.dropIndex("no_fields", false))
 
-	testIndex2.Indexer = func(engine *Engine, lastID uint64, pusher RedisSearchIndexPusher) (newID uint64, hasMore bool) {
+	testIndex2.Indexer = func(_ *Engine, lastID uint64, pusher RedisSearchIndexPusher) (newID uint64, hasMore bool) {
 		for i := lastID + 1; i <= lastID+100; i++ {
 			id := strconv.Itoa(int(i))
 			pusher.NewDocument("test2:" + id)
@@ -645,7 +645,7 @@ func testRedisSearch(t *testing.T, redisNamespace, version string) {
 
 	query = &RedisSearchQuery{}
 	query.FilterNotString("title", "luna")
-	total, rows = search.Search("test2", query, NewPager(1, 10))
+	total, _ = search.Search("test2", query, NewPager(1, 10))
 	assert.Equal(t, uint64(999), total)
 
 	pusher.NewDocument("test2:101")
@@ -766,7 +766,7 @@ func testRedisSearch(t *testing.T, redisNamespace, version string) {
 	pusher.Flush()
 	query = &RedisSearchQuery{}
 	query.FilterNotIntNull("number_signed")
-	total, rows = search.Search("test2", query, NewPager(1, 10))
+	total, _ = search.Search("test2", query, NewPager(1, 10))
 	assert.Equal(t, uint64(3), total)
 
 	query = &RedisSearchQuery{}

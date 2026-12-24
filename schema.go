@@ -596,7 +596,7 @@ func checkColumn(engine *Engine, schema *tableSchema, field *reflect.StructField
 	for _, key := range keys {
 		indexAttribute, has := attributes[key]
 		unique := key == "unique"
-		if key == "index" && field.Type.Kind() == reflect.Ptr {
+		if key == "index" && field.Type.Kind() == reflect.Pointer {
 			refOneSchema = getTableSchema(engine.registry, field.Type.Elem())
 			if refOneSchema != nil && !refOneSchema.hasUUID {
 				_, hasSkipFK := attributes["skip_FK"]
@@ -720,7 +720,8 @@ func checkColumn(engine *Engine, schema *tableSchema, field *reflect.StructField
 		return nil, nil
 	default:
 		kind := field.Type.Kind().String()
-		if kind == "struct" {
+		switch kind {
+		case "struct":
 			subFieldPrefix := prefix
 			//if !field.Anonymous {
 			//	subFieldPrefix += field.Name
@@ -728,7 +729,7 @@ func checkColumn(engine *Engine, schema *tableSchema, field *reflect.StructField
 			structFields, err := checkStruct(schema, engine, field.Type, indexes, foreignKeys, field, subFieldPrefix)
 			checkError(err)
 			return structFields, nil
-		} else if kind == "ptr" {
+		case "ptr":
 			subSchema := getTableSchema(engine.registry, field.Type.Elem())
 			if subSchema != nil {
 				definition = handleReferenceOne(version, subSchema, attributes)
@@ -737,7 +738,7 @@ func checkColumn(engine *Engine, schema *tableSchema, field *reflect.StructField
 			} else {
 				definition = "json"
 			}
-		} else {
+		default:
 			definition = "json"
 		}
 	}
@@ -950,8 +951,8 @@ func convertIntToSchema(version int, typeAsString string, attributes map[string]
 func checkStruct(tableSchema *tableSchema, engine *Engine, t reflect.Type, indexes map[string]*index,
 	foreignKeys map[string]*foreignIndex, subField *reflect.StructField, subFieldPrefix string) ([][2]string, error) {
 	columns := make([][2]string, 0, t.NumField())
-	max := t.NumField() - 1
-	for i := 0; i <= max; i++ {
+	lastFieldIndex := t.NumField() - 1
+	for i := 0; i <= lastFieldIndex; i++ {
 		field := t.Field(i)
 		if i == 0 && subField == nil {
 			for k, v := range tableSchema.uniqueIndicesGlobal {

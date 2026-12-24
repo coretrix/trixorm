@@ -529,7 +529,7 @@ func (orm *ORM) deserializeFields(serializer *serializer, fields *tableFields, e
 			o.inDB = true
 			f.Set(o.value)
 		} else if !isNil {
-			elem.Field(i).Set(reflect.Zero(reflect.PtrTo(fields.refsTypes[k])))
+			elem.Field(i).Set(reflect.Zero(reflect.PointerTo(fields.refsTypes[k])))
 		}
 		k++
 	}
@@ -723,7 +723,7 @@ func (orm *ORM) deserializeFields(serializer *serializer, fields *tableFields, e
 		f := elem.Field(i)
 		refType := fields.refsManyTypes[k]
 		if l > 0 {
-			slice := reflect.MakeSlice(reflect.SliceOf(reflect.PtrTo(refType)), l, l)
+			slice := reflect.MakeSlice(reflect.SliceOf(reflect.PointerTo(refType)), l, l)
 			for j := 0; j < l; j++ {
 				e := getTableSchema(orm.tableSchema.registry, fields.refsManyTypes[k]).NewEntity()
 				o := e.getORM()
@@ -742,6 +742,20 @@ func (orm *ORM) deserializeFields(serializer *serializer, fields *tableFields, e
 	}
 }
 
+func (orm *ORM) settableField(field string) (reflect.Value, error) {
+	if !orm.elem.IsValid() {
+		return reflect.Value{}, errors.New("entity is not loaded")
+	}
+	fieldValue := orm.elem.FieldByName(field)
+	if !fieldValue.IsValid() {
+		return reflect.Value{}, fmt.Errorf("field %s not found", field)
+	}
+	if !fieldValue.CanSet() {
+		return reflect.Value{}, fmt.Errorf("field %s is not public", field)
+	}
+	return fieldValue, nil
+}
+
 func (orm *ORM) SetField(field string, value interface{}) error {
 	asString, isString := value.(string)
 	if isString {
@@ -750,15 +764,9 @@ func (orm *ORM) SetField(field string, value interface{}) error {
 			value = nil
 		}
 	}
-	if !orm.elem.IsValid() {
-		return errors.New("entity is not loaded")
-	}
-	f := orm.elem.FieldByName(field)
-	if !f.IsValid() {
-		return fmt.Errorf("field %s not found", field)
-	}
-	if !f.CanSet() {
-		return fmt.Errorf("field %s is not public", field)
+	f, err := orm.settableField(field)
+	if err != nil {
+		return err
 	}
 	typeName := f.Type().String()
 	switch typeName {
@@ -771,11 +779,11 @@ func (orm *ORM) SetField(field string, value interface{}) error {
 		if value != nil {
 			valid := !isString
 			if !isString {
-				switch value.(type) {
+				switch numericValue := value.(type) {
 				case float32:
-					val = uint64(value.(float32))
+					val = uint64(numericValue)
 				case float64:
-					val = uint64(value.(float64))
+					val = uint64(numericValue)
 				default:
 					valid = false
 				}
@@ -830,19 +838,17 @@ func (orm *ORM) SetField(field string, value interface{}) error {
 		if value != nil {
 			valid := !isString
 			if !isString {
-				switch value.(type) {
+				switch numericValue := value.(type) {
 				case float32:
-					asFloat := value.(float32)
-					if asFloat < 0 {
+					if numericValue < 0 {
 						return fmt.Errorf("%s value %v not valid", field, value)
 					}
-					val = int64(asFloat)
+					val = int64(numericValue)
 				case float64:
-					asFloat := value.(float64)
-					if asFloat < 0 {
+					if numericValue < 0 {
 						return fmt.Errorf("%s value %v not valid", field, value)
 					}
-					val = int64(asFloat)
+					val = int64(numericValue)
 				default:
 					valid = false
 				}
@@ -997,9 +1003,10 @@ func (orm *ORM) SetField(field string, value interface{}) error {
 		f.Set(reflect.ValueOf(value))
 	default:
 		k := f.Type().Kind().String()
-		if k == "struct" || k == "slice" {
+		switch k {
+		case "struct", "slice":
 			f.Set(reflect.ValueOf(value))
-		} else if k == "ptr" {
+		case "ptr":
 			modelType := reflect.TypeOf((*Entity)(nil)).Elem()
 			if f.Type().Implements(modelType) {
 				if value == nil || (isString && (value == "" || value == "0")) {
@@ -1025,7 +1032,7 @@ func (orm *ORM) SetField(field string, value interface{}) error {
 			} else {
 				return fmt.Errorf("field %s is not supported", field)
 			}
-		} else {
+		default:
 			return fmt.Errorf("field %s is not supported", field)
 		}
 	}

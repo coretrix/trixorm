@@ -76,10 +76,6 @@ func validateStreams(registry *Registry, value interface{}, key string) {
 	}
 }
 
-func validateRedisURI(registry *Registry, value interface{}, key string) {
-	validateRedisURIWithOptions(registry, value, nil, false, key)
-}
-
 func validateRedisURIWithOptions(
 	registry *Registry,
 	value interface{},

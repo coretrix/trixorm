@@ -2,7 +2,7 @@ name: Check & test
 on:
   push:
     branches:
-      - master
+      - main
   pull_request:
 
 jobs:
@@ -10,42 +10,43 @@ jobs:
     name: Quality & security checks
     runs-on: ubuntu-latest
     steps:
-      - name: Set up Go
-        uses: actions/setup-go@v1
-        with:
-          go-version: 1.17
-
       - name: Check out code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7.0.1
 
-      - name: Run Revive Action by pulling pre-built image
-        uses: docker://morphy/revive-action:v2
+      - name: Set up Go
+        uses: actions/setup-go@v7.1.0
         with:
-          config: revive.toml
+          go-version-file: go.mod
 
-      - name: Run gocyclo
-        run: |
-          export PATH=$PATH:$(go env GOPATH)/bin # temporary fix. See https://github.com/actions/setup-go/issues/14
-          export GOPATH=$(go env GOPATH)
-          go clean -modcache
-          go mod tidy
-          go install github.com/fzipp/gocyclo/cmd/gocyclo@latest
-          gocyclo -over 85 .
+      - name: Check formatting
+        run: make formatting-check
+
+      - name: Run golangci-lint
+        if: ${{ !cancelled() }}
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.16.0
+          args: --verbose
+
+      - name: Run security checks
+        if: ${{ !cancelled() }}
+        run: make security
 
   test:
     name: Test & coverage
+    needs: check
     runs-on: ubuntu-latest
     services:
       redis_search:
-        image: redislabs/redisearch:2.0.15
+        image: redis:8.10.2
         ports:
           - 6382:6379
       redis_search_22:
-        image: redislabs/redisearch:2.2.7
+        image: redis:8.10.2
         ports:
           - 6383:6379
       mysql:
-        image: mysql:5.7
+        image: mysql:8.0
         env:
           MYSQL_ROOT_PASSWORD: root
         ports:
@@ -53,7 +54,7 @@ jobs:
         options: --health-cmd="mysqladmin ping" --health-interval=5s --health-timeout=5s --health-retries=3
 
       mysql8:
-        image: mysql:8
+        image: mysql:8.0
         env:
           MYSQL_ROOT_PASSWORD: root
         ports:
@@ -69,13 +70,13 @@ jobs:
           sudo sysctl -w fs.file-max=262144
           sudo sysctl -w vm.max_map_count=262144
 
-      - name: Set up Go
-        uses: actions/setup-go@v1
-        with:
-          go-version: 1.17
-
       - name: Check out code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: go.mod
 
       - name: Create database
         run: |
@@ -97,7 +98,7 @@ jobs:
           make cover
 
       - name: Upload Coverage report to CodeCov
-        uses: codecov/codecov-action@v1.0.0
+        uses: codecov/codecov-action@v7.2.0
         with:
           token: ${{secrets.CODECOV_TOKEN}}
-          file: ./resources/cover/cover.out
+          files: ./resources/cover/cover.out

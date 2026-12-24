@@ -109,7 +109,7 @@ func (r *validatedRegistry) GetTableSchema(entityName string) TableSchema {
 
 func (r *validatedRegistry) GetTableSchemaForEntity(entity Entity) TableSchema {
 	t := reflect.TypeOf(entity)
-	if t.Kind() == reflect.Ptr {
+	if t.Kind() == reflect.Pointer {
 		t = t.Elem()
 	}
 	tableSchema := getTableSchema(r, t)

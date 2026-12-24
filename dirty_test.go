@@ -111,7 +111,7 @@ func TestDirtyConsumer(t *testing.T) {
 	})
 	assert.True(t, valid)
 	valid = true
-	consumer.Consume(context.Background(), 1, func(events []Event) {
+	consumer.Consume(context.Background(), 1, func(_ []Event) {
 		valid = false
 	})
 	assert.True(t, valid)
@@ -127,7 +127,7 @@ func TestDirtyConsumer(t *testing.T) {
 	assert.True(t, valid)
 
 	valid = false
-	consumer2.Consume(context.Background(), 1, func(events []Event) {
+	consumer2.Consume(context.Background(), 1, func(_ []Event) {
 		valid = true
 	})
 	assert.True(t, valid)
@@ -178,7 +178,7 @@ func TestDirtyConsumer(t *testing.T) {
 	engine.FlushLazy(e)
 
 	valid = false
-	consumer.Consume(context.Background(), 1, func(events []Event) {
+	consumer.Consume(context.Background(), 1, func(_ []Event) {
 		valid = true
 	})
 	assert.False(t, valid)
@@ -204,7 +204,7 @@ func TestDirtyConsumer(t *testing.T) {
 	e.Age = 40
 	engine.FlushLazy(e)
 	valid = false
-	consumer.Consume(context.Background(), 1, func(events []Event) {
+	consumer.Consume(context.Background(), 1, func(_ []Event) {
 		valid = true
 	})
 	assert.False(t, valid)
@@ -226,7 +226,7 @@ func TestDirtyConsumer(t *testing.T) {
 	flusher.Delete(e)
 	flusher.FlushLazy()
 	valid = false
-	consumer.Consume(context.Background(), 1, func(events []Event) {
+	consumer.Consume(context.Background(), 1, func(_ []Event) {
 		valid = true
 	})
 	assert.False(t, valid)

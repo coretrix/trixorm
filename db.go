@@ -433,7 +433,7 @@ func (db *DB) QueryRow(query *Where, toFill ...interface{}) (found bool) {
 	return true
 }
 
-func (db *DB) Query(query string, args ...interface{}) (rows Rows, close func()) {
+func (db *DB) Query(query string, args ...interface{}) (rows Rows, closeRows func()) {
 	start := getNow(db.engine.hasDBLogger)
 	if db.engine.queryTimeLimit > 0 {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Duration(db.engine.queryTimeLimit)*time.Second)
@@ -489,7 +489,8 @@ func (db *DB) fillLogFields(operation, query string, start *time.Time, err error
 func (db *DB) convertToError(err error) error {
 	sqlErr, yes := err.(*mysql.MySQLError)
 	if yes {
-		if sqlErr.Number == 1062 {
+		switch sqlErr.Number {
+		case 1062:
 			var abortLabelReg, _ = regexp.Compile(` for key '(.*?)'`)
 			labels := abortLabelReg.FindStringSubmatch(sqlErr.Message)
 			if len(labels) > 0 {
@@ -502,7 +503,7 @@ func (db *DB) convertToError(err error) error {
 
 				return &DuplicatedKeyError{Message: message, Index: index}
 			}
-		} else if sqlErr.Number == 1451 || sqlErr.Number == 1452 {
+		case 1451, 1452:
 			var abortLabelReg, _ = regexp.Compile(" CONSTRAINT `(.*?)`")
 			labels := abortLabelReg.FindStringSubmatch(sqlErr.Message)
 			if len(labels) > 0 {

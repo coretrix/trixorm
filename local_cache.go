@@ -114,8 +114,8 @@ func (c *LocalCache) Set(key string, value interface{}) {
 }
 
 func (c *LocalCache) MSet(pairs ...interface{}) {
-	max := len(pairs)
-	for i := 0; i < max; i += 2 {
+	pairValueCount := len(pairs)
+	for i := 0; i < pairValueCount; i += 2 {
 		c.Set(pairs[i].(string), pairs[i+1])
 	}
 }

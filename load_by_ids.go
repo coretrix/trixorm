@@ -153,7 +153,7 @@ func tryByIDs(serializer *serializer, engine *Engine, ids []uint64, entities ref
 			val := newSlice.Index(list[0])
 			if val.IsNil() {
 				newVal := newSlice.Index(k)
-				newVal.Set(reflect.Zero(reflect.PtrTo(schema.t)))
+				newVal.Set(reflect.Zero(reflect.PointerTo(schema.t)))
 			} else {
 				newSlice.Index(k).Set(val.Interface().(Entity).getORM().value)
 			}

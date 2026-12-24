@@ -62,7 +62,7 @@ func TestRedisStreamsStatus(t *testing.T) {
 
 	consumer := engine.GetEventBroker().Consumer("test-group")
 	consumer.DisableLoop()
-	consumer.Consume(context.Background(), 11000, func(events []orm.Event) {
+	consumer.Consume(context.Background(), 11000, func(_ []orm.Event) {
 		engine.GetRedis().Get("hello")
 		engine.GetRedis().Get("hello2")
 		engine.GetMysql().Query("SELECT 1")
@@ -86,7 +86,7 @@ func TestRedisStreamsStatus(t *testing.T) {
 	flusher.Publish("test-stream", testEvent{"a"})
 	flusher.Flush()
 	assert.Panics(t, func() {
-		consumer.Consume(context.Background(), 10, func(events []orm.Event) {
+		consumer.Consume(context.Background(), 10, func(_ []orm.Event) {
 			panic("stop")
 		})
 	})

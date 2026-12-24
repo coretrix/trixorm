@@ -54,7 +54,9 @@ func TestExtraCoverageGapRedisPubSubScenarios(t *testing.T) {
 	redisCache.FlushDB()
 
 	pubSub := redisCache.Subscribe("updates")
-	defer pubSub.Close()
+	defer func() {
+		assert.NoError(t, pubSub.Close())
+	}()
 	_, err = pubSub.Receive(context.Background())
 	require.NoError(t, err)
 

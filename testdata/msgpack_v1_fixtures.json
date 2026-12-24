@@ -1,0 +1,37 @@
+[
+  {
+    "name": "cache_primitives",
+    "payload": "97a56361636865c3c0d0d6cd012ccb3ff8000000000000c4030001ff",
+    "decoded": "[]interface {}{\"cache\", true, interface {}(nil), -42, 0x12c, 1.5, []uint8{0x0, 0x1, 0xff}}"
+  },
+  {
+    "name": "cache_map",
+    "payload": "83a44e616d65a66c6567616379a5436f756e742aa64e657374656492a36f6e65a374776f",
+    "decoded": "map[interface {}]interface {}{\"Count\":0x2a, \"Name\":\"legacy\", \"Nested\":[]interface {}{\"one\", \"two\"}}"
+  },
+  {
+    "name": "mixed_map_keys",
+    "payload": "8209a46e696e65a6616374697665c3",
+    "decoded": "map[interface {}]interface {}{\"active\":true, 0x9:\"nine\"}"
+  },
+  {
+    "name": "lazy_flush",
+    "payload": "82a1719193d930494e5345525420494e544f20666978747572652028604944602c20604e616d6560292056414c55455320283f2c203f290ca66c6567616379a36964739301cd012cce00010000",
+    "decoded": "map[interface {}]interface {}{\"ids\":[]interface {}{0x1, 0x12c, 0x10000}, \"q\":[]interface {}{[]interface {}{\"INSERT INTO fixture (`ID`, `Name`) VALUES (?, ?)\", 0xc, \"legacy\"}}}"
+  },
+  {
+    "name": "event_struct",
+    "payload": "84a44e616d65a66c6567616379a5436f756e74d1fc7ca54279746573c403010203a64e657374656492a56669727374a67365636f6e64",
+    "decoded": "map[interface {}]interface {}{\"Bytes\":[]uint8{0x1, 0x2, 0x3}, \"Count\":-900, \"Name\":\"legacy\", \"Nested\":[]interface {}{\"first\", \"second\"}}"
+  },
+  {
+    "name": "numeric_boundaries",
+    "payload": "94d38000000000000001cfffffffffffffffffca3fa00000cbc004000000000000",
+    "decoded": "[]interface {}{-9223372036854775807, 0xffffffffffffffff, 1.25, -2.5}"
+  },
+  {
+    "name": "empty_values",
+    "payload": "94c4009080c0",
+    "decoded": "[]interface {}{[]uint8{}, []interface {}{}, map[interface {}]interface {}{}, interface {}(nil)}"
+  }
+]

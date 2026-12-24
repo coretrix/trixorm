@@ -206,7 +206,7 @@ func (r *Registry) RegisterEntity(entity ...Entity) {
 	}
 	for _, e := range entity {
 		t := reflect.TypeOf(e)
-		if t.Kind() == reflect.Ptr {
+		if t.Kind() == reflect.Pointer {
 			t = t.Elem()
 		}
 		r.entities[t.String()] = t
@@ -362,9 +362,9 @@ func (r *Registry) registerSQLPool(dataSourceName string, code ...string) {
 		val := dataSourceName[pos+18:]
 		val = strings.Split(val, "&")[0]
 		db.maxConnections, _ = strconv.Atoi(val)
-		dataSourceName = strings.Replace(dataSourceName, "limit_connections="+val, "", -1)
+		dataSourceName = strings.ReplaceAll(dataSourceName, "limit_connections="+val, "")
 		dataSourceName = strings.Trim(dataSourceName, "?&")
-		dataSourceName = strings.Replace(dataSourceName, "?&", "?", -1)
+		dataSourceName = strings.ReplaceAll(dataSourceName, "?&", "?")
 		db.dataSourceName = dataSourceName
 	}
 	db.databaseName = dbName

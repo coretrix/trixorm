@@ -108,7 +108,7 @@ func (l *Lock) Release() {
 
 func (l *Lock) TTL() time.Duration {
 	start := getNow(l.engine.hasRedisLogger)
-	ttl := l.lock.Until().Sub(time.Now())
+	ttl := time.Until(l.lock.Until())
 	if l.engine.hasRedisLogger {
 		l.locker.fillLogFields("LOCK TTL", "LOCK TTL "+l.key, start, false, nil)
 	}

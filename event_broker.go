@@ -7,10 +7,15 @@ import (
 	"strings"
 	"time"
 
-	"github.com/shamaton/msgpack"
+	"github.com/shamaton/msgpack/v3"
 
 	"github.com/go-redis/redis/v8"
 )
+
+func init() {
+	// Preserve v1's local-time decoding, including audit log timestamps.
+	msgpack.SetDecodedTimeAsLocal()
+}
 
 type Event interface {
 	Ack()

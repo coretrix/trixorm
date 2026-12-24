@@ -470,14 +470,14 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 
 	query := NewRedisSearchQuery()
 	query.Sort("Age", false)
-	ids, total := engine.RedisSearchIds(entity, query, NewPager(1, 10))
+	ids, total := engine.RedisSearchIDs(entity, query, NewPager(1, 10))
 	assert.Equal(t, uint64(50), total)
 	assert.Equal(t, uint64(1), ids[0])
 	assert.Equal(t, uint64(2), ids[1])
 	assert.Equal(t, uint64(10), ids[9])
 	assert.Len(t, ids, 10)
 	query.FilterIntMinMax("Age", 6, 8)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 10))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 10))
 	assert.Equal(t, uint64(3), total)
 	assert.Len(t, ids, 3)
 	assert.Equal(t, uint64(6), ids[0])
@@ -487,7 +487,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("ID", true)
 	query.FilterInt("ID", 4, 6, 2)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 10))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 10))
 	assert.Equal(t, uint64(3), total)
 	assert.Len(t, ids, 3)
 	assert.Equal(t, uint64(6), ids[0])
@@ -498,7 +498,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query.Sort("ID", true)
 	query.FilterInt("ID", 4, 6, 2)
 	query.FilterInt("Age", 2, 4)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 10))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 10))
 	assert.Equal(t, uint64(2), total)
 	assert.Len(t, ids, 2)
 	assert.Equal(t, uint64(4), ids[0])
@@ -508,7 +508,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query.Sort("ID", true)
 	query.FilterString("Name", "dog")
 	query.FilterString("NameStem", "carrot")
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 10))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 10))
 	assert.Equal(t, uint64(20), total)
 	assert.Len(t, ids, 10)
 	assert.Equal(t, uint64(20), ids[0])
@@ -517,7 +517,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterIntGreaterEqual("Age", 20)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 10))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 10))
 	assert.Equal(t, uint64(31), total)
 	assert.Len(t, ids, 10)
 	assert.Equal(t, uint64(20), ids[0])
@@ -527,7 +527,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterIntLessEqual("Age", 20)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 30))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 30))
 	assert.Equal(t, uint64(20), total)
 	assert.Len(t, ids, 20)
 	assert.Equal(t, uint64(20), ids[19])
@@ -536,7 +536,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterIntGreater("Age", 20)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 10))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 10))
 	assert.Equal(t, uint64(30), total)
 	assert.Len(t, ids, 10)
 	assert.Equal(t, uint64(21), ids[0])
@@ -546,7 +546,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterIntLess("Age", 20)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 30))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 30))
 	assert.Equal(t, uint64(19), total)
 	assert.Len(t, ids, 19)
 	assert.Equal(t, uint64(19), ids[18])
@@ -556,7 +556,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query.Sort("Age", false)
 	query.FilterInt("Age", 18)
 	query.FilterInt("Age", 38)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 30))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 30))
 	assert.Equal(t, uint64(2), total)
 	assert.Len(t, ids, 2)
 	assert.Equal(t, uint64(18), ids[0])
@@ -565,7 +565,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("ID", false)
 	query.FilterManyReferenceIn("ReferenceMany", 1)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 30))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 30))
 	assert.Equal(t, uint64(30), total)
 	assert.Len(t, ids, 30)
 	assert.Equal(t, uint64(21), ids[0])
@@ -574,7 +574,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("ID", false)
 	query.FilterManyReferenceIn("ReferenceMany", 3, 2)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 30))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 30))
 	assert.Equal(t, uint64(10), total)
 	assert.Len(t, ids, 10)
 	assert.Equal(t, uint64(41), ids[0])
@@ -583,7 +583,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("ID", false)
 	query.FilterManyReferenceNotIn("ReferenceMany", 2, 3)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(40), total)
 	assert.Len(t, ids, 40)
 	assert.Equal(t, uint64(1), ids[0])
@@ -593,7 +593,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query.Sort("ID", false)
 	query.FilterManyReferenceIn("ReferenceMany", 1)
 	query.FilterManyReferenceIn("ReferenceMany", 3)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(5), total)
 	assert.Len(t, ids, 5)
 	assert.Equal(t, uint64(46), ids[0])
@@ -601,7 +601,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 
 	query = &RedisSearchQuery{}
 	query.Sort("Balance", false)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 3))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 3))
 	assert.Equal(t, uint64(50), total)
 	assert.Len(t, ids, 3)
 	assert.Equal(t, uint64(50), ids[0])
@@ -611,7 +611,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterFloat("Weight", 101.3)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 10))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 10))
 	assert.Equal(t, uint64(1), total)
 	assert.Len(t, ids, 1)
 	assert.Equal(t, uint64(1), ids[0])
@@ -619,7 +619,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterFloatMinMax("Weight", 105, 116.3)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 20))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 20))
 	assert.Equal(t, uint64(12), total)
 	assert.Len(t, ids, 12)
 	assert.Equal(t, uint64(5), ids[0])
@@ -628,7 +628,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterFloatGreater("Weight", 148.3)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 20))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 20))
 	assert.Equal(t, uint64(2), total)
 	assert.Len(t, ids, 2)
 	assert.Equal(t, uint64(49), ids[0])
@@ -637,7 +637,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterFloatGreaterEqual("Weight", 148.3)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 20))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 20))
 	assert.Equal(t, uint64(3), total)
 	assert.Len(t, ids, 3)
 	assert.Equal(t, uint64(48), ids[0])
@@ -647,7 +647,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterFloatLess("Weight", 103.3)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 20))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 20))
 	assert.Equal(t, uint64(2), total)
 	assert.Len(t, ids, 2)
 	assert.Equal(t, uint64(1), ids[0])
@@ -656,7 +656,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterFloatLessEqual("Weight", 103.3)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 20))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 20))
 	assert.Equal(t, uint64(3), total)
 	assert.Len(t, ids, 3)
 	assert.Equal(t, uint64(1), ids[0])
@@ -666,7 +666,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterIntGreaterEqual("AgeNullable", 0)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 10))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 10))
 	assert.Equal(t, uint64(30), total)
 	assert.Len(t, ids, 10)
 	assert.Equal(t, uint64(21), ids[0])
@@ -675,7 +675,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterIntNull("AgeNullable")
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 10))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 10))
 	assert.Equal(t, uint64(20), total)
 	assert.Len(t, ids, 10)
 	assert.Equal(t, uint64(1), ids[0])
@@ -684,7 +684,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterIntGreaterEqual("BalanceNullable", 0)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 10))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 10))
 	assert.Equal(t, uint64(30), total)
 	assert.Len(t, ids, 10)
 	assert.Equal(t, uint64(21), ids[0])
@@ -693,7 +693,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterTag("Enum", "a", "c")
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(30), total)
 	assert.Len(t, ids, 30)
 	assert.Equal(t, uint64(1), ids[0])
@@ -704,7 +704,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query.Sort("Age", false)
 	query.FilterTag("Enum", "a", "c")
 	query.FilterTag("EnumNullable", "c")
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(10), total)
 	assert.Len(t, ids, 10)
 	assert.Equal(t, uint64(41), ids[0])
@@ -713,7 +713,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterString("StringTag", "cat-2024-01-10")
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(20), total)
 	assert.Len(t, ids, 20)
 	assert.Equal(t, uint64(21), ids[0])
@@ -732,7 +732,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterNotString("StringTag", "cat-2024-01-10")
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(30), total)
 	assert.Len(t, ids, 30)
 	assert.Equal(t, uint64(1), ids[0])
@@ -741,7 +741,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterNotTag("Enum", "a", "c")
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(20), total)
 	assert.Len(t, ids, 20)
 	assert.Equal(t, uint64(21), ids[0])
@@ -751,7 +751,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query.Sort("Age", false)
 	query.FilterNotString("Name", "dog")
 	query.FilterNotString("NameStem", "carrot")
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(30), total)
 	assert.Len(t, ids, 30)
 	assert.Equal(t, uint64(21), ids[0])
@@ -760,7 +760,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterNotInt("Age", 30)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(49), total)
 	assert.Len(t, ids, 49)
 	assert.Equal(t, uint64(29), ids[28])
@@ -770,7 +770,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query.Sort("Age", false)
 	query.FilterNotInt("Age", 30, 31)
 	query.FilterNotInt("ID", 7)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(47), total)
 	assert.Len(t, ids, 47)
 	assert.Equal(t, uint64(29), ids[27])
@@ -779,7 +779,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterTag("EnumNullable", "", "c")
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(30), total)
 	assert.Len(t, ids, 30)
 	assert.Equal(t, uint64(1), ids[0])
@@ -792,7 +792,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.Query("dog")
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(20), total)
 	assert.Len(t, ids, 20)
 	assert.Equal(t, uint64(1), ids[0])
@@ -801,7 +801,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.Query("dog 20")
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(1), total)
 	assert.Len(t, ids, 1)
 	assert.Equal(t, uint64(20), ids[0])
@@ -809,7 +809,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.Query("cat")
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(20), total)
 	assert.Len(t, ids, 20)
 	assert.Equal(t, uint64(21), ids[0])
@@ -818,7 +818,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.Query("orange")
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(30), total)
 	assert.Len(t, ids, 30)
 	assert.Equal(t, uint64(21), ids[0])
@@ -827,7 +827,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterTag("Set", "b", "c")
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(30), total)
 	assert.Len(t, ids, 30)
 	assert.Equal(t, uint64(21), ids[0])
@@ -836,7 +836,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterTag("SetNullable", "NULL", "c")
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(30), total)
 	assert.Len(t, ids, 30)
 	assert.Equal(t, uint64(1), ids[0])
@@ -846,7 +846,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterBool("Bool", true)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(10), total)
 	assert.Len(t, ids, 10)
 	assert.Equal(t, uint64(41), ids[0])
@@ -855,7 +855,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterBool("Bool", false)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(40), total)
 	assert.Len(t, ids, 40)
 	assert.Equal(t, uint64(1), ids[0])
@@ -864,7 +864,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterTag("BoolNullable", "NULL", "true")
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 30))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 30))
 	assert.Equal(t, uint64(30), total)
 	assert.Len(t, ids, 30)
 	assert.Equal(t, uint64(1), ids[0])
@@ -873,7 +873,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterFloatGreaterEqual("WeightNullable", 0)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 10))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 10))
 	assert.Equal(t, uint64(30), total)
 	assert.Len(t, ids, 10)
 	assert.Equal(t, uint64(21), ids[0])
@@ -882,7 +882,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterFloatNull("WeightNullable")
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 30))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 30))
 	assert.Equal(t, uint64(20), total)
 	assert.Len(t, ids, 20)
 	assert.Equal(t, uint64(1), ids[0])
@@ -893,7 +893,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterDate("Date", newNow)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 30))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 30))
 	assert.Equal(t, uint64(20), total)
 	assert.Len(t, ids, 20)
 	assert.Equal(t, uint64(21), ids[0])
@@ -902,7 +902,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterDateGreater("Date", newNow)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 30))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 30))
 	assert.Equal(t, uint64(10), total)
 	assert.Len(t, ids, 10)
 	assert.Equal(t, uint64(41), ids[0])
@@ -911,7 +911,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterDateMinMax("Date", newNow, newNow)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 30))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 30))
 	assert.Equal(t, uint64(20), total)
 	assert.Len(t, ids, 20)
 	assert.Equal(t, uint64(21), ids[0])
@@ -920,7 +920,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterDateGreaterEqual("Date", newNow)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 30))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 30))
 	assert.Equal(t, uint64(30), total)
 	assert.Len(t, ids, 30)
 	assert.Equal(t, uint64(21), ids[0])
@@ -929,7 +929,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterDateLessEqual("Date", newNow)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(40), total)
 	assert.Len(t, ids, 40)
 	assert.Equal(t, uint64(1), ids[0])
@@ -938,7 +938,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterDateLess("Date", newNow)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(20), total)
 	assert.Len(t, ids, 20)
 	assert.Equal(t, uint64(1), ids[0])
@@ -947,7 +947,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterNotDate("Date", newNow)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 30))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 30))
 	assert.Equal(t, uint64(30), total)
 	assert.Len(t, ids, 30)
 	assert.Equal(t, uint64(1), ids[0])
@@ -956,7 +956,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("ID", false)
 	query.FilterNotDateNull("DateNullable")
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 30))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 30))
 	assert.Equal(t, uint64(30), total)
 	assert.Len(t, ids, 30)
 	assert.Equal(t, uint64(21), ids[0])
@@ -966,7 +966,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterDateTime("DateTime", newNow)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 30))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 30))
 	assert.Equal(t, uint64(20), total)
 	assert.Len(t, ids, 20)
 	assert.Equal(t, uint64(21), ids[0])
@@ -975,7 +975,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterDateTimeGreater("DateTime", newNow)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 30))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 30))
 	assert.Equal(t, uint64(10), total)
 	assert.Len(t, ids, 10)
 	assert.Equal(t, uint64(41), ids[0])
@@ -984,7 +984,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterDateTimeMinMax("DateTime", newNow, newNow)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 30))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 30))
 	assert.Equal(t, uint64(20), total)
 	assert.Len(t, ids, 20)
 	assert.Equal(t, uint64(21), ids[0])
@@ -993,7 +993,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterDateTimeNull("DateTimeNullable")
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 30))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 30))
 	assert.Equal(t, uint64(20), total)
 	assert.Len(t, ids, 20)
 	assert.Equal(t, uint64(1), ids[0])
@@ -1002,7 +1002,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterDateTimeGreaterEqual("DateTime", newNow)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 30))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 30))
 	assert.Equal(t, uint64(30), total)
 	assert.Len(t, ids, 30)
 	assert.Equal(t, uint64(21), ids[0])
@@ -1011,7 +1011,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterDateTimeLessEqual("DateTime", newNow)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(40), total)
 	assert.Len(t, ids, 40)
 	assert.Equal(t, uint64(1), ids[0])
@@ -1020,7 +1020,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterDateTimeLess("DateTime", newNow)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(20), total)
 	assert.Len(t, ids, 20)
 	assert.Equal(t, uint64(1), ids[0])
@@ -1029,7 +1029,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterDateNull("DateNullable")
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 30))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 30))
 	assert.Equal(t, uint64(20), total)
 	assert.Len(t, ids, 20)
 	assert.Equal(t, uint64(1), ids[0])
@@ -1038,7 +1038,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
 	query.FilterInt("Ref", 32)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 30))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 30))
 	assert.Equal(t, uint64(3), total)
 	assert.Len(t, ids, 3)
 	assert.Equal(t, uint64(3), ids[0])
@@ -1051,7 +1051,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(49), total)
 	assert.Len(t, ids, 49)
 
@@ -1059,7 +1059,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	query.Sort("Age", false)
 	query.QueryRaw("(@Bool:{true})")
 	query.AppendQueryRaw(" | (@Ref:[32 32])")
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(13), total)
 	assert.Len(t, ids, 13)
 
@@ -1072,7 +1072,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false).FilterInt("Age", 100)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(1), total)
 	assert.Len(t, ids, 1)
 	assert.Equal(t, uint64(1), ids[0])
@@ -1086,7 +1086,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false).FilterInt("Age", 101)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(1), total)
 	assert.Len(t, ids, 1)
 	assert.Equal(t, uint64(1), ids[0])
@@ -1098,7 +1098,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 	indexer.Digest(context.Background())
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 10))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 10))
 	assert.Equal(t, uint64(49), total)
 	assert.Len(t, ids, 10)
 
@@ -1151,7 +1151,7 @@ func testEntityRedisSearch(t *testing.T, redisNamespace string) {
 
 	query = &RedisSearchQuery{}
 	query.Sort("Age", false).FilterInt("Age", 77)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 50))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 50))
 	assert.Equal(t, uint64(1), total)
 	assert.Len(t, ids, 1)
 	assert.Equal(t, uint64(51), ids[0])
@@ -1427,7 +1427,7 @@ func TestEntityRedisAggregate(t *testing.T) {
 	assert.Equal(t, "18", res[0]["Age"])
 	assert.Equal(t, "10", res[0]["list"])
 	assert.Equal(t, "39", res[1]["Age"])
-	assert.True(t, "20,30" == res[1]["list"] || "30,20" == res[1]["list"])
+	assert.True(t, res[1]["list"] == "20,30" || res[1]["list"] == "30,20")
 
 	query = &RedisSearchAggregate{}
 	query.GroupByFields([]string{"@Age"}, NewAggregateReduceFirstValue("@Size", "first"))
@@ -1488,7 +1488,7 @@ func TestEntityRedisAggregate(t *testing.T) {
 	q.FilterInt("ID", 4, 6, 2)
 	query = q.Aggregate()
 	query.GroupByFields([]string{"@Age"}, NewAggregateReduceCountDistinct("@Size", "sizes", false))
-	res, totalRows = engine.RedisSearchAggregate(entity, query, NewPager(1, 100))
+	res, _ = engine.RedisSearchAggregate(entity, query, NewPager(1, 100))
 	assert.Len(t, res, 1)
 	assert.Equal(t, "18", res[0]["Age"])
 	assert.Equal(t, "1", res[0]["sizes"])
@@ -1508,7 +1508,7 @@ func TestEntityOnlySortPKRedisSearch(t *testing.T) {
 
 	query := &RedisSearchQuery{}
 	query.Sort("ID", false)
-	ids, total := engine.RedisSearchIds(entity, query, NewPager(1, 100))
+	ids, total := engine.RedisSearchIDs(entity, query, NewPager(1, 100))
 	assert.Equal(t, uint64(50), total)
 	assert.Len(t, ids, 50)
 	assert.Equal(t, uint64(1), ids[0])
@@ -1521,7 +1521,7 @@ func TestEntityOnlySortPKRedisSearch(t *testing.T) {
 
 	query = &RedisSearchQuery{}
 	query.Sort("ID", true)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 100))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 100))
 	assert.Equal(t, uint64(51), total)
 	assert.Len(t, ids, 51)
 	assert.Equal(t, uint64(51), ids[0])
@@ -1533,7 +1533,7 @@ func TestEntityOnlySortPKRedisSearch(t *testing.T) {
 
 	query = &RedisSearchQuery{}
 	query.Sort("ID", false)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 3))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 3))
 	assert.Equal(t, uint64(50), total)
 	assert.Len(t, ids, 3)
 	assert.Equal(t, uint64(1), ids[0])
@@ -1555,7 +1555,7 @@ func TestEntityFakeDeleteRedisSearch(t *testing.T) {
 
 	query := &RedisSearchQuery{}
 	query.Sort("ID", false)
-	ids, total := engine.RedisSearchIds(entity, query, NewPager(1, 100))
+	ids, total := engine.RedisSearchIDs(entity, query, NewPager(1, 100))
 	assert.Equal(t, uint64(50), total)
 	assert.Len(t, ids, 50)
 	assert.Equal(t, uint64(1), ids[0])
@@ -1568,14 +1568,14 @@ func TestEntityFakeDeleteRedisSearch(t *testing.T) {
 
 	query = &RedisSearchQuery{}
 	query.Sort("ID", false)
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 100))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 100))
 	assert.Equal(t, uint64(49), total)
 	assert.Len(t, ids, 49)
 
 	query = &RedisSearchQuery{}
 	query.Sort("ID", false)
 	query.WithFakeDeleteRows()
-	ids, total = engine.RedisSearchIds(entity, query, NewPager(1, 100))
+	ids, total = engine.RedisSearchIDs(entity, query, NewPager(1, 100))
 	assert.Equal(t, uint64(50), total)
 	assert.Len(t, ids, 50)
 }

@@ -71,7 +71,7 @@ func prepareTables(t *testing.T, registry *Registry, mySQLVersion int, redisName
 	engine.GetMysql().Exec("SET FOREIGN_KEY_CHECKS = 0")
 	for _, entity := range entities {
 		eType := reflect.TypeOf(entity)
-		if eType.Kind() == reflect.Ptr {
+		if eType.Kind() == reflect.Pointer {
 			eType = eType.Elem()
 		}
 		tableSchema := vRegistry.GetTableSchema(eType.String())

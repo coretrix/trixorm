@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/shamaton/msgpack"
+	"github.com/shamaton/msgpack/v3"
 
 	"github.com/go-redis/redis/v8"
 	"github.com/go-redis/redis_rate/v9"
@@ -575,12 +575,12 @@ func (r *RedisCache) ZCard(key string) int64 {
 	return val
 }
 
-func (r *RedisCache) ZCount(key string, min, max string) int64 {
+func (r *RedisCache) ZCount(key string, minScore, maxScore string) int64 {
 	key = r.addNamespacePrefix(key)
 	start := getNow(r.engine.hasRedisLogger)
-	val, err := r.client.ZCount(context.Background(), key, min, max).Result()
+	val, err := r.client.ZCount(context.Background(), key, minScore, maxScore).Result()
 	if r.engine.hasRedisLogger {
-		message := fmt.Sprintf("ZCOUNT %s %s %s", key, min, max)
+		message := fmt.Sprintf("ZCOUNT %s %s %s", key, minScore, maxScore)
 		r.fillLogFields("ZCOUNT", message, start, false, err)
 	}
 	checkError(err)
@@ -684,12 +684,12 @@ func (r *RedisCache) SPop(key string) (string, bool) {
 	return val, found
 }
 
-func (r *RedisCache) SPopN(key string, max int64) []string {
+func (r *RedisCache) SPopN(key string, count int64) []string {
 	key = r.addNamespacePrefix(key)
 	start := getNow(r.engine.hasRedisLogger)
-	val, err := r.client.SPopN(context.Background(), key, max).Result()
+	val, err := r.client.SPopN(context.Background(), key, count).Result()
 	if r.engine.hasRedisLogger {
-		message := fmt.Sprintf("SPOPN %s %d", key, max)
+		message := fmt.Sprintf("SPOPN %s %d", key, count)
 		r.fillLogFields("SPOPN", message, start, false, err)
 	}
 	checkError(err)

@@ -38,11 +38,11 @@ func TestRedisStreamGroupConsumerClean(t *testing.T) {
 	consumer2.(*eventsConsumer).blockTime = time.Millisecond
 	consumer2.DisableLoop()
 
-	consumer1.Consume(context.Background(), 1, func(events []Event) {})
+	consumer1.Consume(context.Background(), 1, func(_ []Event) {})
 	time.Sleep(time.Millisecond * 20)
 	assert.Equal(t, int64(10), engine.GetRedis().XLen("test-stream"))
 
-	consumer2.Consume(context.Background(), 1, func(events []Event) {})
+	consumer2.Consume(context.Background(), 1, func(_ []Event) {})
 	time.Sleep(time.Millisecond * 20)
 	consumer2.(*eventsConsumer).garbage()
 
@@ -56,8 +56,8 @@ func TestRedisStreamGroupConsumerClean(t *testing.T) {
 		eventFlusher.Publish("test-stream", testEvent{fmt.Sprintf("a%d", i)})
 	}
 	eventFlusher.Flush()
-	consumer1.Consume(context.Background(), 100, func(events []Event) {})
-	consumer2.Consume(context.Background(), 100, func(events []Event) {})
+	consumer1.Consume(context.Background(), 100, func(_ []Event) {})
+	consumer2.Consume(context.Background(), 100, func(_ []Event) {})
 	time.Sleep(time.Millisecond * 200)
 	consumer2.(*eventsConsumer).garbageLastTick = 0
 	consumer2.(*eventsConsumer).garbage()
@@ -79,7 +79,7 @@ func TestRedisStreamGroupConsumerClean(t *testing.T) {
 			panic(fmt.Errorf("stop"))
 		})
 	})
-	consumer1.Consume(context.Background(), 100, func(events []Event) {})
+	consumer1.Consume(context.Background(), 100, func(_ []Event) {})
 	consumer2.(*eventsConsumer).garbageLastTick = 0
 	consumer2.(*eventsConsumer).garbage()
 	engine.GetRedis().Del("test-group-2_gc")
@@ -101,8 +101,8 @@ func TestRedisStreamGroupConsumerAutoScaled(t *testing.T) {
 	consumer := broker.Consumer("test-group")
 	consumer.(*eventsConsumer).blockTime = time.Millisecond
 	consumer.DisableLoop()
-	consumer.Consume(context.Background(), 1, func(events []Event) {})
-	consumer.Consume(context.Background(), 1, func(events []Event) {})
+	consumer.Consume(context.Background(), 1, func(_ []Event) {})
+	consumer.Consume(context.Background(), 1, func(_ []Event) {})
 	type testEvent struct {
 		Name string
 	}
@@ -122,7 +122,7 @@ func TestRedisStreamGroupConsumerAutoScaled(t *testing.T) {
 		consumer := broker.Consumer("test-group")
 		consumer.(*eventsConsumer).blockTime = time.Millisecond
 		consumer.DisableLoop()
-		consumed1 = consumer.Consume(context.Background(), 5, func(events []Event) {
+		consumed1 = consumer.Consume(context.Background(), 5, func(_ []Event) {
 			iterations1 = true
 			time.Sleep(time.Millisecond * 100)
 		})
@@ -133,7 +133,7 @@ func TestRedisStreamGroupConsumerAutoScaled(t *testing.T) {
 		consumer := broker.Consumer("test-group")
 		consumer.(*eventsConsumer).blockTime = time.Millisecond
 		consumer.DisableLoop()
-		consumed2 = consumer.Consume(context.Background(), 5, func(events []Event) {
+		consumed2 = consumer.Consume(context.Background(), 5, func(_ []Event) {
 			iterations2 = true
 		})
 	}()
@@ -170,7 +170,7 @@ func TestRedisStreamGroupConsumerAutoScaled(t *testing.T) {
 		consumer := broker.Consumer("test-group")
 		consumer.(*eventsConsumer).blockTime = time.Millisecond
 		consumer.DisableLoop()
-		consumed2 = consumer.ConsumeMany(context.Background(), 2, 5, func(events []Event) {
+		consumed2 = consumer.ConsumeMany(context.Background(), 2, 5, func(_ []Event) {
 			iterations2 = true
 		})
 	}()
@@ -188,7 +188,7 @@ func TestRedisStreamGroupConsumerAutoScaled(t *testing.T) {
 	consumer.(*eventsConsumer).blockTime = time.Millisecond
 	consumer.DisableLoop()
 	assert.PanicsWithError(t, "stop", func() {
-		consumed2 = consumer.ConsumeMany(context.Background(), 1, 3, func(events []Event) {
+		consumed2 = consumer.ConsumeMany(context.Background(), 1, 3, func(_ []Event) {
 			panic(errors.New("stop"))
 		})
 	})
@@ -227,7 +227,7 @@ func TestRedisStreamGroupConsumer(t *testing.T) {
 	consumer := broker.Consumer("test-group")
 	consumer.(*eventsConsumer).blockTime = time.Millisecond * 10
 	consumer.DisableLoop()
-	consumer.Consume(ctx, 5, func(events []Event) {})
+	consumer.Consume(ctx, 5, func(_ []Event) {})
 
 	type testEvent struct {
 		Name string
@@ -334,7 +334,6 @@ func TestRedisStreamGroupConsumer(t *testing.T) {
 	iterations = 0
 	messages := 0
 	valid := false
-	consumer = broker.Consumer("test-group")
 	for i := 1; i <= 10; i++ {
 		engine.GetEventBroker().Publish("test-stream", testEvent{fmt.Sprintf("a%d", i)})
 	}
@@ -365,7 +364,7 @@ func TestRedisStreamGroupConsumer(t *testing.T) {
 		time.Sleep(time.Millisecond * 200)
 		cancel()
 	}()
-	consumer.Consume(ctx, 1, func(events []Event) {
+	consumer.Consume(ctx, 1, func(_ []Event) {
 		valid = false
 	})
 	assert.True(t, valid)
@@ -434,7 +433,7 @@ func TestRedisStreamGroupConsumer(t *testing.T) {
 	done = make(chan struct{})
 	go func() {
 		defer close(done)
-		consumer.ConsumeMany(ctxCancel, 1, 1, func(events []Event) {
+		consumer.ConsumeMany(ctxCancel, 1, 1, func(_ []Event) {
 			incr++
 			time.Sleep(time.Millisecond * 50)
 		})
@@ -478,7 +477,7 @@ func TestRedisStreamGroupConsumer(t *testing.T) {
 	}()
 	now := time.Now()
 	engine.GetRedis().Del("test-group_consumer-1")
-	res := consumer.Consume(ctxWithTimeout2, 5, func(events []Event) {})
+	res := consumer.Consume(ctxWithTimeout2, 5, func(_ []Event) {})
 	assert.False(t, res)
 	assert.LessOrEqual(t, time.Since(now).Milliseconds(), int64(1000))
 }

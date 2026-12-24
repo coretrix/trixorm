@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/go-sql-driver/mysql"
-	"github.com/shamaton/msgpack"
+	"github.com/shamaton/msgpack/v3"
 
 	jsoniter "github.com/json-iterator/go"
 
@@ -180,7 +180,7 @@ func (r *BackgroundConsumer) Digest(ctx context.Context) bool {
 						if rec := recover(); rec != nil {
 							assErr, is := rec.(error)
 							if !is {
-								assErr = fmt.Errorf(fmt.Sprintf("%v", rec))
+								assErr = fmt.Errorf("%v", rec)
 							}
 							r.lazyErrorLock.Lock()
 							defer r.lazyErrorLock.Unlock()

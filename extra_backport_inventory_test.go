@@ -143,7 +143,7 @@ func TestExtraBackportInventoryCurrentAPISurface(t *testing.T) {
 		engineType := reflect.TypeOf(&Engine{})
 		for _, method := range []string{
 			"RedisSearch",
-			"RedisSearchIds",
+			"RedisSearchIDs",
 			"RedisSearchAggregate",
 			"NewRedisSearchIndexPusher",
 		} {

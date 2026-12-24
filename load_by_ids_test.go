@@ -7,46 +7,46 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-type loadByIdsEntity struct {
+type loadByIDsEntity struct {
 	ORM          `orm:"localCache;redisCache"`
 	ID           uint
 	Name         string `orm:"max=100"`
-	ReferenceOne *loadByIdsReference
+	ReferenceOne *loadByIDsReference
 }
 
-type loadByIdsReference struct {
+type loadByIDsReference struct {
 	ORM          `orm:"localCache;redisCache"`
 	ID           uint
 	Name         string
-	ReferenceTwo *loadByIdsSubReference
+	ReferenceTwo *loadByIDsSubReference
 }
 
-type loadByIdsSubReference struct {
+type loadByIDsSubReference struct {
 	ORM  `orm:"localCache;redisCache"`
 	ID   uint
 	Name string
 }
 
 func TestLoadByIdsNoCache(t *testing.T) {
-	testLoadByIds(t, false, false)
+	testLoadByIDs(t, false, false)
 }
 
 func TestLoadByIdsLocalCache(t *testing.T) {
-	testLoadByIds(t, true, false)
+	testLoadByIDs(t, true, false)
 }
 
 func TestLoadByIdsRedisCache(t *testing.T) {
-	testLoadByIds(t, false, true)
+	testLoadByIDs(t, false, true)
 }
 
 func TestLoadByIdsLocalRedisCache(t *testing.T) {
-	testLoadByIds(t, true, true)
+	testLoadByIDs(t, true, true)
 }
 
-func testLoadByIds(t *testing.T, local, redis bool) {
-	var entity *loadByIdsEntity
-	var reference *loadByIdsReference
-	var subReference *loadByIdsSubReference
+func testLoadByIDs(t *testing.T, local, redis bool) {
+	var entity *loadByIDsEntity
+	var reference *loadByIDsReference
+	var subReference *loadByIDsSubReference
 	engine, def := prepareTables(t, &Registry{}, 5, "", "2.0", entity, reference, subReference)
 	defer def()
 	schema := engine.GetRegistry().GetTableSchemaForEntity(entity).(*tableSchema)
@@ -83,11 +83,11 @@ func testLoadByIds(t *testing.T, local, redis bool) {
 		schema3.hasRedisCache = false
 	}
 
-	engine.FlushMany(&loadByIdsEntity{Name: "a", ReferenceOne: &loadByIdsReference{Name: "r1", ReferenceTwo: &loadByIdsSubReference{Name: "s1"}}},
-		&loadByIdsEntity{Name: "b", ReferenceOne: &loadByIdsReference{Name: "r2", ReferenceTwo: &loadByIdsSubReference{Name: "s2"}}},
-		&loadByIdsEntity{Name: "c"})
+	engine.FlushMany(&loadByIDsEntity{Name: "a", ReferenceOne: &loadByIDsReference{Name: "r1", ReferenceTwo: &loadByIDsSubReference{Name: "s1"}}},
+		&loadByIDsEntity{Name: "b", ReferenceOne: &loadByIDsReference{Name: "r2", ReferenceTwo: &loadByIDsSubReference{Name: "s2"}}},
+		&loadByIDsEntity{Name: "c"})
 
-	var rows []*loadByIdsEntity
+	var rows []*loadByIDsEntity
 	found := engine.LoadByIDs([]uint64{1, 2, 3, 4}, &rows, "*")
 	assert.False(t, found)
 	assert.Len(t, rows, 4)
@@ -157,14 +157,14 @@ func testLoadByIds(t *testing.T, local, redis bool) {
 	engine.GetRedis().FlushDB()
 	found = engine.LoadByIDs([]uint64{1}, &rows)
 	assert.True(t, found)
-	rows = make([]*loadByIdsEntity, 0)
+	rows = make([]*loadByIDsEntity, 0)
 	engine.LoadByIDs([]uint64{1, 2, 3}, &rows)
 	assert.Len(t, rows, 3)
 	assert.Equal(t, uint(1), rows[0].ID)
 	assert.Equal(t, uint(2), rows[1].ID)
 	assert.Equal(t, uint(3), rows[2].ID)
 
-	rows = make([]*loadByIdsEntity, 0)
+	rows = make([]*loadByIDsEntity, 0)
 	found = engine.LoadByIDs([]uint64{1, 2, 3}, &rows)
 	assert.True(t, found)
 	assert.Len(t, rows, 3)
@@ -175,7 +175,7 @@ func testLoadByIds(t *testing.T, local, redis bool) {
 	engine.GetRedis().FlushDB()
 	found = engine.LoadByIDs([]uint64{2}, &rows)
 	assert.True(t, found)
-	rows = make([]*loadByIdsEntity, 0)
+	rows = make([]*loadByIDsEntity, 0)
 	found = engine.LoadByIDs([]uint64{1, 2, 3}, &rows)
 	assert.True(t, found)
 	assert.Len(t, rows, 3)
@@ -186,7 +186,7 @@ func testLoadByIds(t *testing.T, local, redis bool) {
 	engine.GetRedis().FlushDB()
 	found = engine.LoadByIDs([]uint64{3}, &rows)
 	assert.True(t, found)
-	rows = make([]*loadByIdsEntity, 0)
+	rows = make([]*loadByIDsEntity, 0)
 	found = engine.LoadByIDs([]uint64{1, 2, 3}, &rows)
 	assert.True(t, found)
 	assert.Len(t, rows, 3)
@@ -198,7 +198,7 @@ func testLoadByIds(t *testing.T, local, redis bool) {
 	engine.GetRedis().FlushDB()
 	found = engine.LoadByIDs([]uint64{1}, &rows)
 	assert.True(t, found)
-	rows = make([]*loadByIdsEntity, 0)
+	rows = make([]*loadByIDsEntity, 0)
 	found = engine.LoadByIDs([]uint64{1, 2, 3}, &rows, "ReferenceOne")
 	assert.True(t, found)
 	assert.Len(t, rows, 3)
@@ -209,7 +209,7 @@ func testLoadByIds(t *testing.T, local, redis bool) {
 	assert.Equal(t, "b", rows[1].Name)
 	assert.Equal(t, "c", rows[2].Name)
 
-	rows = make([]*loadByIdsEntity, 0)
+	rows = make([]*loadByIDsEntity, 0)
 	found = engine.LoadByIDs([]uint64{1, 2, 3}, &rows)
 	assert.True(t, found)
 	assert.Len(t, rows, 3)
@@ -220,7 +220,7 @@ func testLoadByIds(t *testing.T, local, redis bool) {
 	engine.GetRedis().FlushDB()
 	found = engine.LoadByIDs([]uint64{2}, &rows)
 	assert.True(t, found)
-	rows = make([]*loadByIdsEntity, 0)
+	rows = make([]*loadByIDsEntity, 0)
 	found = engine.LoadByIDs([]uint64{1, 2, 3}, &rows)
 	assert.True(t, found)
 	assert.Len(t, rows, 3)
@@ -231,7 +231,7 @@ func testLoadByIds(t *testing.T, local, redis bool) {
 	engine.GetRedis().FlushDB()
 	found = engine.LoadByIDs([]uint64{3}, &rows)
 	assert.True(t, found)
-	rows = make([]*loadByIdsEntity, 0)
+	rows = make([]*loadByIDsEntity, 0)
 	found = engine.LoadByIDs([]uint64{1, 2, 3}, &rows)
 	assert.True(t, found)
 	assert.Len(t, rows, 3)
@@ -242,7 +242,7 @@ func testLoadByIds(t *testing.T, local, redis bool) {
 	found = engine.LoadByIDs([]uint64{3}, &rows, "ReferenceOne/ReferenceTwo")
 	assert.True(t, found)
 
-	assert.PanicsWithError(t, "reference invalid in loadByIdsEntity is not valid", func() {
+	assert.PanicsWithError(t, "reference invalid in loadByIDsEntity is not valid", func() {
 		engine.LoadByIDs([]uint64{1}, &rows, "invalid")
 	})
 
@@ -250,7 +250,7 @@ func testLoadByIds(t *testing.T, local, redis bool) {
 		engine.LoadByIDs([]uint64{1}, &rows, "Name")
 	})
 
-	rows = make([]*loadByIdsEntity, 0)
+	rows = make([]*loadByIDsEntity, 0)
 	engine.LoadByIDs([]uint64{1, 1, 1}, &rows)
 	assert.Len(t, rows, 3)
 	assert.NotNil(t, rows[0])
@@ -262,10 +262,10 @@ func testLoadByIds(t *testing.T, local, redis bool) {
 
 	if local && redis {
 		engine.GetLocalCache().Clear()
-		rows = make([]*loadByIdsEntity, 0)
+		rows = make([]*loadByIDsEntity, 0)
 		engine.LoadByIDs([]uint64{1, 2, 3}, &rows)
 		engine.GetLocalCache().Clear()
-		rows = make([]*loadByIdsEntity, 0)
+		rows = make([]*loadByIDsEntity, 0)
 		engine.LoadByIDs([]uint64{1, 2, 3}, &rows)
 		assert.Len(t, rows, 3)
 		assert.Equal(t, uint(1), rows[0].ID)
@@ -275,7 +275,7 @@ func testLoadByIds(t *testing.T, local, redis bool) {
 
 	engine, def = prepareTables(t, &Registry{}, 5, "", "2.0")
 	defer def()
-	assert.PanicsWithError(t, "entity 'trixorm.loadByIdsEntity' is not registered", func() {
+	assert.PanicsWithError(t, "entity 'trixorm.loadByIDsEntity' is not registered", func() {
 		engine.LoadByIDs([]uint64{1}, &rows)
 	})
 }

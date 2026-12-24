@@ -4,9 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"math"
-	"reflect"
 	"sync"
-	"unsafe"
 )
 
 type serializer struct {
@@ -79,11 +77,10 @@ func (s *serializer) SerializeFloat(v float64) {
 }
 
 func (s *serializer) SerializeString(v string) {
-	str := s.str2Bytes(v)
-	l := len(str)
+	l := len(v)
 	s.SerializeUInteger(uint64(l))
 	if l > 0 {
-		_, _ = s.buffer.Write(str)
+		_, _ = s.buffer.WriteString(v)
 	}
 }
 
@@ -139,17 +136,4 @@ func (s *serializer) DeserializeBytes() []byte {
 func (s *serializer) ReadByte() (byte, error) {
 	_, _ = s.buffer.Read(s.scratch[:1])
 	return s.scratch[0], nil
-}
-
-func (s *serializer) str2Bytes(str string) []byte {
-	if len(str) == 0 {
-		return nil
-	}
-	var b []byte
-	byteHeader := (*reflect.SliceHeader)(unsafe.Pointer(&b))
-	byteHeader.Data = (*reflect.StringHeader)(unsafe.Pointer(&str)).Data
-	l := len(str)
-	byteHeader.Len = l
-	byteHeader.Cap = l
-	return b
 }

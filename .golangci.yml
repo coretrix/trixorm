@@ -1,0 +1,66 @@
+version: "2"
+
+run:
+  timeout: 5m
+  tests: true
+
+linters:
+  default: standard
+  enable:
+    - forbidigo
+    - gocyclo
+    - revive
+  settings:
+    forbidigo:
+      forbid:
+        - pattern: '^fmt\.Print(|f|ln)$'
+          msg: Do not commit debug printing.
+        - pattern: '^spew\.Dump$'
+          msg: Do not commit debug dumps.
+    gocyclo:
+      # Report complexity greater than 85, preserving the existing threshold.
+      min-complexity: 85
+    revive:
+      severity: warning
+      confidence: 0.8
+      enable-default-rules: false
+      rules:
+        - name: blank-imports
+        - name: context-as-argument
+        - name: context-keys-type
+        - name: dot-imports
+        - name: error-return
+        - name: error-strings
+        - name: error-naming
+        - name: if-return
+        - name: increment-decrement
+        - name: var-naming
+        - name: var-declaration
+        - name: range
+        - name: receiver-naming
+        - name: time-naming
+        - name: unexported-return
+        - name: indent-error-flow
+        - name: errorf
+        - name: empty-block
+        - name: superfluous-else
+        - name: unused-parameter
+        - name: unreachable-code
+        - name: redefines-builtin-id
+  exclusions:
+    # Keep style diagnostics visible, including callbacks in tests.
+    presets: []
+    rules:
+      # Keep explicit embedded fields such as e.Mutex.Lock() for readability.
+      - linters:
+          - staticcheck
+        text: '^QF1008:'
+
+formatters:
+  enable:
+    - goimports
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  uniq-by-line: false

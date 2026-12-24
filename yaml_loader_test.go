@@ -1,7 +1,7 @@
 package trixorm
 
 import (
-	"io/ioutil"
+	"os"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -9,7 +9,7 @@ import (
 )
 
 func TestYamlLoader(t *testing.T) {
-	yamlFileData, err := ioutil.ReadFile("./config.yaml")
+	yamlFileData, err := os.ReadFile("./config.yaml")
 	assert.Nil(t, err)
 	var parsedYaml map[string]interface{}
 	err = yaml.Unmarshal(yamlFileData, &parsedYaml)

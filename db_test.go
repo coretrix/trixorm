@@ -2,7 +2,7 @@ package trixorm
 
 import (
 	"database/sql"
-	"io/ioutil"
+	"io"
 	"log"
 	"testing"
 
@@ -35,7 +35,7 @@ func TestDB(t *testing.T) {
 	defer def()
 	logger := &testLogHandler{}
 	engine.RegisterQueryLogger(logger, true, false, false)
-	testQueryLog := &defaultLogLogger{maxPoolLen: 0, logger: log.New(ioutil.Discard, "", 0)}
+	testQueryLog := &defaultLogLogger{maxPoolLen: 0, logger: log.New(io.Discard, "", 0)}
 	engine.RegisterQueryLogger(testQueryLog, true, false, false)
 
 	db := engine.GetMysql()
@@ -155,7 +155,7 @@ func TestDBErrors(t *testing.T) {
 	})
 
 	parent.tx = nil
-	mock.ExecMock = func(query string, args ...interface{}) (sql.Result, error) {
+	mock.ExecMock = func(_ string, _ ...interface{}) (sql.Result, error) {
 		return nil, errors.Errorf("test error")
 	}
 	assert.PanicsWithError(t, "test error", func() {
@@ -166,7 +166,7 @@ func TestDBErrors(t *testing.T) {
 		db.Exec("")
 	})
 
-	mock.QueryMock = func(query string, args ...interface{}) (*sql.Rows, error) {
+	mock.QueryMock = func(_ string, _ ...interface{}) (*sql.Rows, error) {
 		return nil, errors.Errorf("test error")
 	}
 	assert.PanicsWithError(t, "test error", func() {
@@ -177,11 +177,19 @@ func TestDBErrors(t *testing.T) {
 		db.Query("")
 	})
 
-	assert.PanicsWithError(t, "Error 1064: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'INVALID QUERY' at line 1", func() {
+	var invalidQueryPanic interface{}
+	func() {
+		defer func() { invalidQueryPanic = recover() }()
 		db.QueryRow(NewWhere("INVALID QUERY"))
-	})
+	}()
+	invalidQueryError, isMySQLError := invalidQueryPanic.(*mysql.MySQLError)
+	if assert.True(t, isMySQLError, "invalid SQL must panic with a MySQL error") {
+		assert.Equal(t, uint16(1064), invalidQueryError.Number)
+		assert.Equal(t, [5]byte{'4', '2', '0', '0', '0'}, invalidQueryError.SQLState)
+		assert.Contains(t, invalidQueryError.Message, "INVALID QUERY")
+	}
 
-	mock.ExecMock = func(query string, args ...interface{}) (sql.Result, error) {
+	mock.ExecMock = func(_ string, _ ...interface{}) (sql.Result, error) {
 		return &resultMock{}, nil
 	}
 	row := db.Exec("INSERT INTO `dbEntity` VALUES(?, ?)", 1, "Tom")

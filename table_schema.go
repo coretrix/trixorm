@@ -794,11 +794,12 @@ func (tableSchema *tableSchema) buildTableFields(t reflect.Type, registry *Regis
 			tableSchema.buildTimeField(attributes)
 		default:
 			k := f.Type.Kind().String()
-			if k == "struct" {
+			switch k {
+			case "struct":
 				tableSchema.buildStructField(attributes, registry, schemaTags)
-			} else if k == "ptr" {
+			case "ptr":
 				tableSchema.buildPointerField(attributes)
-			} else {
+			default:
 				tableSchema.buildPointersSliceField(attributes)
 			}
 		}

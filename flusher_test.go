@@ -983,7 +983,7 @@ func testFlush(t *testing.T, local bool, redis bool) {
 	}
 
 	entity = &flushEntity{}
-	found = engine.LoadByID(6, entity)
+	engine.LoadByID(6, entity)
 	entity.FlushStructPtr = &flushStruct{Name2: `okddlk"nokddlkno'kddlkn f;mf	jg`}
 	engine.Flush(entity)
 

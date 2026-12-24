@@ -442,7 +442,9 @@ func TestExtraORMSetFieldScenarios(t *testing.T) {
 	})
 
 	t.Run("private field returns public error", func(t *testing.T) {
+		entity.privateString = "original"
 		assert.EqualError(t, entity.SetField("privateString", "hidden"), "field privateString is not public")
+		assert.Equal(t, "original", entity.privateString)
 	})
 
 	t.Run("missing field returns not found error", func(t *testing.T) {

@@ -2,7 +2,7 @@ package trixorm
 
 import (
 	"context"
-	"io/ioutil"
+	"io"
 	"log"
 	"testing"
 	"time"
@@ -35,7 +35,7 @@ func testRedis(t *testing.T, namespace string) {
 
 	testLogger := &testLogHandler{}
 	engine.RegisterQueryLogger(testLogger, false, true, false)
-	testQueryLog := &defaultLogLogger{maxPoolLen: 0, logger: log.New(ioutil.Discard, "", 0)}
+	testQueryLog := &defaultLogLogger{maxPoolLen: 0, logger: log.New(io.Discard, "", 0)}
 	engine.RegisterQueryLogger(testQueryLog, false, true, false)
 	r.FlushDB()
 	testLogger.clear()
@@ -315,7 +315,7 @@ func testRedis(t *testing.T, namespace string) {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Millisecond*300)
 	defer cancel()
 	now := time.Now()
-	streams = r.XReadGroup(ctx, &redis.XReadGroupArgs{Group: "test-group-ab", Streams: []string{"test-stream-a", "test-stream-b", ">", ">"},
+	r.XReadGroup(ctx, &redis.XReadGroupArgs{Group: "test-group-ab", Streams: []string{"test-stream-a", "test-stream-b", ">", ">"},
 		Consumer: "test-consumer-ab", Block: time.Second * 30})
 	assert.LessOrEqual(t, time.Since(now).Milliseconds(), int64(350))
 
